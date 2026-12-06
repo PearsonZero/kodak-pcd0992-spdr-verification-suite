@@ -85,7 +85,7 @@ def measure_image(filepath):
     theta2 = round(angle_between(eigenvectors[:, 1], bt601_Cb), 2)
     theta3 = round(angle_between(eigenvectors[:, 2], bt601_Cr), 2)
 
-    # LOO deviation from θ₂–θ₃ regression (Paper 5 orthogonal constraint)
+    # Fixed-line residual from θ₂–θ₃ regression (Technical Note III-N)
     predicted_theta3 = 1.004 * theta2 - 2.372
     loo_dev = round(theta3 - predicted_theta3, 2)
 
@@ -305,15 +305,15 @@ def generate_summary(clean_results, fb1_results, fb2_results, output_dir):
 def compare_jsons(generated_dir, published_dir):
     """Compare generated JSONs against published JSONs for verification."""
     if not os.path.isdir(published_dir):
-        return
+        raise RuntimeError(f"Published directory missing: {published_dir}")
 
     gen_files = {f for f in os.listdir(generated_dir) if f.endswith('.json')}
     pub_files = {f for f in os.listdir(published_dir) if f.endswith('.json') and not f.startswith('._')}
 
     common = gen_files & pub_files
-    if not common:
-        print(f"  No matching JSON files to compare between {generated_dir} and {published_dir}")
-        return
+    if len(gen_files) != 24 or len(pub_files) != 24 or gen_files != pub_files:
+        raise RuntimeError(f"Expected 24 matching records: {generated_dir} vs {published_dir}; "
+                           f"missing={sorted(pub_files-gen_files)}, extra={sorted(gen_files-pub_files)}")
 
     print(f"\n  Comparing {len(common)} JSONs: generated vs published")
     mismatches = 0
@@ -326,20 +326,17 @@ def compare_jsons(generated_dir, published_dir):
 
         diffs = []
         for key in ['bpp', 'PC1_pct', 'PC2_pct', 'PC3_pct', 'condition_number']:
-            if key in gen and key in pub:
-                if gen[key] != pub[key]:
-                    diffs.append(f"{key}: {gen[key]} vs {pub[key]}")
+            if key not in gen or key not in pub or gen[key] != pub[key]:
+                diffs.append(f"{key}: {gen.get(key)} vs {pub.get(key)}")
 
-        if 'correlations' in gen and 'correlations' in pub:
-            for ck in ['R_G', 'R_B', 'G_B', 'avg_abs_r']:
-                gv = gen['correlations'].get(ck)
-                pv = pub['correlations'].get(ck)
-                if gv is not None and pv is not None and gv != pv:
-                    diffs.append(f"corr.{ck}: {gv} vs {pv}")
+        for ck in ['R_G', 'R_B', 'G_B', 'avg_abs_r']:
+            gv = gen.get('correlations', {}).get(ck)
+            pv = pub.get('correlations', {}).get(ck)
+            if gv is None or pv is None or gv != pv:
+                diffs.append(f"corr.{ck}: {gv} vs {pv}")
 
-        if 'sha256' in gen and 'sha256' in pub:
-            if gen['sha256'] != pub['sha256']:
-                diffs.append("SHA256 MISMATCH")
+        if not gen.get('sha256') or not pub.get('sha256') or gen['sha256'] != pub['sha256']:
+            diffs.append("SHA256 MISMATCH OR MISSING")
 
         if diffs:
             print(f"  ⚠  {fname}: {'; '.join(diffs)}")
@@ -350,7 +347,7 @@ def compare_jsons(generated_dir, published_dir):
     if mismatches == 0:
         print(f"\n  All {len(common)} JSONs match published values.")
     else:
-        print(f"\n  {mismatches}/{len(common)} files had differences.")
+        raise RuntimeError(f"{mismatches}/{len(common)} files had differences.")
 
 
 def main():
@@ -370,6 +367,9 @@ def main():
 
     args = parser.parse_args()
 
+    if os.path.exists(args.output) and os.listdir(args.output):
+        parser.error("Output directory must be new or empty; use --output with a fresh directory.")
+
     print(f"{'='*60}")
     print(f"  Baetzel (2026) — SPDR Verification Suite")
     print(f"{'='*60}")
@@ -386,6 +386,12 @@ def main():
     print(f"\n  Processing FB pass 2: {args.fb2}")
     fb2_out = os.path.join(args.output, 'json', 'fb2')
     fb2_results = process_directory(args.fb2, fb2_out)
+
+    # Fail closed if any stage did not produce the complete expected population.
+    for stage, results in [('clean', clean_results), ('fb1', fb1_results), ('fb2', fb2_results)]:
+        ids = [extract_kodim_number(r['source_file']) for r in results]
+        if sorted(ids) != list(range(1, 25)):
+            raise RuntimeError(f"Incomplete or duplicate {stage} image population: {ids}")
 
     # Generate summary
     if clean_results or fb1_results or fb2_results:
@@ -411,4 +417,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except RuntimeError as e:
+        print(f"\n  VERIFICATION FAILED: {e}", file=sys.stderr)
+        sys.exit(1)
