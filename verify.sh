@@ -4,7 +4,7 @@
 #
 # Measures all images and compares against published JSON data.
 # Requires: Python 3.8+, NumPy, Pillow
-#   pip install numpy Pillow
+#   python3 -m pip install -r requirements.txt
 
 set -e
 
@@ -18,14 +18,24 @@ echo ""
 # Check dependencies
 if ! python3 -c "import numpy, PIL" 2>/dev/null; then
     echo "  Installing dependencies..."
-    pip install numpy Pillow --quiet
+    python3 -m pip install -r requirements.txt --quiet
     echo ""
 fi
+
+# Each run writes to its own new temporary directory, so earlier results
+# are never overwritten or deleted. (The direct Python command in the README
+# keeps the default verification_output/ path used by codecheck.yml.)
+OUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/spdr_verification.XXXXXX")
+echo "  Output directory: $OUT_DIR"
+echo ""
 
 # Run verification with comparison against published data
 python3 scripts/verify_suite.py \
     --clean images/clean \
     --fb1 images/fb1 \
     --fb2 images/fb2 \
-    --output verification_output \
+    --output "$OUT_DIR" \
     --compare data/json/clean data/json/fb1 data/json/fb2
+
+echo ""
+echo "  Verification results saved in: $OUT_DIR"
