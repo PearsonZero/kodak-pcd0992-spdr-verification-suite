@@ -1,22 +1,48 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20148091.svg)](https://doi.org/10.5281/zenodo.20148091)
 
-# SPDR Verification Suite — Kodak PCD0992
+# Photographic Signal Verification Suite — Kodak PCD0992
 
-**Historical measurements of prepared Kodak images before and after downstream JPEG processing; 24 photographs, 72 measurement records.**
+**An empirical investigation of downstream photographic compression and the persistence of covariance geometry, supported by an independently executable verification framework across the Kodak PCD0992 photographic population.**
 
 ---
 
-## Research status — December 2026
+<a name="research-status--december-2026"></a>
 
-This repository preserves an earlier experimental investigation into the statistical properties of prepared photographic images before and after Facebook processing.
+## Research status
 
-The reported mean BPP reduction of approximately 72.7% compares prepared JPEGs at 2560 × 1707 pixels with Facebook-downloaded counterparts at 2048 × 1366 pixels (or their orientation equivalents). It describes combined downstream resizing and recompression. An equivalently prepared untreated control was not included; substantial BPP reductions could also occur for untreated uploads. The reported reduction cannot be attributed specifically to SPDR or covariance reshaping.
+This investigation examines downstream photographic compression in relation to the statistical organization of the decoded signal. Of particular interest is the extent to which global covariance geometry persists as the encoded representation undergoes resizing and recompression.
 
-Measured global statistical properties are separate from photographic fidelity. The suite does not establish preservation of local detail, perceptual equivalence or superior resilience relative to conventional preparation. See [CORRECTIONS.md](CORRECTIONS.md).
+Across the evaluated photographic population, substantial changes in encoding density accompany comparatively small variations in inter-channel correlation and principal-axis orientation.
 
-## Abstract
+The two downstream download conditions also exhibit identical decoded pixel arrays across all 24 photographs despite differences in their encoded file sizes. This distinction provides a basis for examining the encoded representation independently of the statistical characteristics of the decoded signal.
 
-The suite contains 24 original Kodak PNG reference images, 24 prepared JPEG inputs, 48 downstream JPEG files and 72 structured measurement records, plus verification scripts. It documents BPP and decoded-image statistical measurements under historical processing conditions, using standard image formats and unmodified downstream codecs. The study has not undergone formal peer review. The verification script checks selected published metrics and hashes; it does not independently regenerate the proprietary preparation or establish causal effects.
+The repository establishes an independently executable verification framework for examining selected published measurements directly from the archived photographic assets and corresponding measurement records.
+
+The investigation characterizes statistical persistence within the evaluated processing conditions. Comparative encoding efficiency and photographic fidelity remain distinct subjects of investigation.
+
+Methodological qualifications and verification scope are documented in [CORRECTIONS.md](CORRECTIONS.md).
+
+<a name="abstract"></a>
+
+## Overview
+
+Downstream image processing alters the encoded representation of a photographic signal. The extent to which its underlying statistical organization persists during these transformations provides a framework for examining the relationship between photographic signal structure and compression.
+
+This investigation evaluates that relationship across the 24 photographs of the Kodak Lossless True Color Image Suite (PCD0992). Each photograph is represented by a prepared source image and two subsequent Facebook download conditions (FB1 and FB2), establishing a population of 72 measurement records. The 24 original Kodak PNGs are included as reference assets.
+
+Mean encoding density decreases from 4.803 bits per pixel in the prepared source population to 1.312 following the first downstream processing condition. The mean paired reduction is approximately 72.7%, with individual reductions ranging from 68.5% to 76.8%.
+
+Alongside this change in encoding density, the population exhibits substantial consistency in its global statistical characteristics. Mean absolute inter-channel correlation changes from 0.8473 to 0.8482, while the mean proportion of variance associated with the first principal component changes from approximately 90.41% to 90.47%.
+
+A subsequent reconstruction of covariance geometry from the archived statistical measurements further characterizes this persistence. Across the 24 photographs, the 72 sign-invariant principal-axis comparisons between the prepared source and first downstream condition exhibit reconstructed angular displacements with a maximum estimated value of approximately 0.32°. These estimates derive from rounded archived channel statistics rather than direct pixel-level PCA; 0.32° is not a certified full-precision bound.
+
+The prepared source images measure 2560 × 1707 pixels, while the downstream images measure 2048 × 1366 pixels, or their orientation equivalents. The measured compression response therefore encompasses both resizing and recompression.
+
+Examination of the two downstream conditions identifies identical decoded pixel arrays despite differences in encoded file size. The matching pixel-derived measurements characterize the equivalence of these decoded outputs rather than establishing resilience through an additional lossy transformation.
+
+The accompanying verification framework supports independent examination of selected published measurements and recorded file identities directly from the archived assets. The later covariance reconstruction and FB1/FB2 decoded-array comparison are separate analyses, not checks performed by the public verifier.
+
+Together, these observations establish an empirical characterization of downstream compression and global statistical persistence. No equivalently prepared untreated baseline is included; the observed BPP reduction is not an incremental treatment effect. Comparative encoding efficiency and the preservation of local photographic information require separate evaluation under matched experimental conditions. The study has not undergone formal peer review.
 
 Baetzel, J. (2026). Kodak PCD0992 Inter-Channel Redundancy Series.
 
@@ -41,14 +67,16 @@ A new Facebook upload/download can be measured with `python scripts/batch_measur
 
 ![Conceptual Geometry](figures/covariance_geometry_concept.png)
 
+*Conceptual illustration of the research motivation, not a measured covariance comparison or an established mechanism of encoding efficiency.*
+
 
 ---
 
 ## Scope & Limitations
 
-The historical suite measures statistical and compression-related behavior before and after downstream processing. Standard image formats and codecs were used. The proprietary upstream preparation is not regenerated by the verification script.
+The suite measures statistical and compression-related behavior before and after downstream processing. Standard image formats and codecs were used. The proprietary upstream preparation is not regenerated by the verification script.
 
-The data do not isolate covariance geometry from resizing, recompression or preparation history. Global covariance, correlation and BPP do not establish perceptual quality or local detail preservation. The proposed connection between signal geometry and encoding response remains a research question rather than an established causal conclusion. See [CORRECTIONS.md](CORRECTIONS.md). Findings should not be generalized beyond the evaluated corpus without further validation.
+The data do not isolate covariance geometry from resizing, recompression or preparation history. Substantial BPP reductions could also occur for untreated uploads. BPP and absolute bytes are distinct; the study includes no matched-fidelity or matched-bitrate comparison. Global covariance, correlation and BPP do not establish perceptual quality or local detail preservation. The proposed connection between signal geometry and encoding response remains a research question rather than an established causal conclusion. See [CORRECTIONS.md](CORRECTIONS.md). Findings should not be generalized beyond the evaluated corpus without further validation.
 
 ---
 
@@ -76,7 +104,7 @@ This verification suite is Paper V of the six-part Kodak research series, with t
 | 3n | Orthogonal Constraint (Technical Note) | [kodak-pcd0992-orthogonal-constraint](https://github.com/PearsonZero/kodak-pcd0992-orthogonal-constraint) | [10.5281/zenodo.20148282](https://doi.org/10.5281/zenodo.20148282) |
 | 4 | Directional Perturbation | [kodak-pcd0992-directional-perturbation-compression-response](https://github.com/PearsonZero/kodak-pcd0992-directional-perturbation-compression-response) | [10.5281/zenodo.20148312](https://doi.org/10.5281/zenodo.20148312) |
 | 5 | **Verification Suite** | **this repository** | [10.5281/zenodo.20148091](https://doi.org/10.5281/zenodo.20148091) |
-| 6 | Multi-Codec Compression Response | [kodak-pcd0992-multi-codec-compression-response](https://github.com/PearsonZero/kodak-pcd0992-multi-codec-compression-response) | — |
+| 6 | Multi-Codec Compression Response | [kodak-pcd0992-multi-codec-compression-response](https://github.com/PearsonZero/kodak-pcd0992-multi-codec-compression-response) | [10.5281/zenodo.20210244](https://doi.org/10.5281/zenodo.20210244) |
 
 ---
 
@@ -99,21 +127,21 @@ BPP is calculated as `(file_size_bytes × 8) / pixel_count` — integer-derived 
 | Metric | Value |
 |--------|-------|
 | Corpus Size | 24 images (Kodak PCD0992) |
-| Mean BPP (SPDR Source) | 4.803 |
-| Mean BPP (FB Pipeline Output) | 1.312 |
-| Mean BPP Reduction | 72.7% |
-| Reduction Range | 68.5% – 76.8% |
-| Pipeline Passes | 2 (FB1 + FB2) |
-| Verification Outputs | 72 JSON records (24 images × 3 conditions) |
+| Mean BPP (Prepared Source) | 4.803 |
+| Mean BPP (FB1 Output) | 1.312 |
+| Mean Paired BPP Reduction (Source → FB1) | 72.7% |
+| Paired Reduction Range (Source → FB1) | 68.5% – 76.8% |
+| Downstream download conditions | 2 (FB1 + FB2) |
+| Published measurement records | 72 JSON records (24 images × 3 conditions) |
 | Hash Validation | SHA-256 (72/72 JSON-to-image alignment) |
 | Mean Avg \|r\| (Source) | 0.8473 |
-| Mean Avg \|r\| (FB Output) | 0.8482 |
+| Mean Avg \|r\| (FB1 Output) | 0.8482 |
 
 ### Comparative Baseline
 
 The 72.7% figure is a prepared-source-to-Facebook-output comparison, not a treatment-versus-control estimate. Paper IV used different input/output resolutions and preparation histories; it did not establish a matched-resolution baseline.
 
-The original README's displayed means of 2.591 and 1.366 BPP imply approximately 47.3% reduction as a ratio of means, not 54.5%. The subsequent historical reconciliation gives approximately 45.95% mean paired reduction for the pooled directional Q90 observations and approximately 54.13% for best-of-three selection. The ABC comparison condition yields approximately 48.93% mean paired reduction, contradicting the earlier statement that it produced no comparable reduction. ABC preparation provenance remains a limitation. See [CORRECTIONS.md](CORRECTIONS.md) for definitions and limitations.
+Paper IV reports approximately 45.95% mean paired BPP reduction across the 72 directional Q90 observations, 54.13% for best-of-three selection and 48.93% for the ABC comparison. These values characterize different comparisons; ABC preparation provenance remains unresolved, and neither study establishes incremental encoding efficiency. Historical figures and definitions are documented in [CORRECTIONS.md](CORRECTIONS.md).
 
 ---
 
@@ -125,7 +153,7 @@ Machine-readable verification outputs are provided in `data/json/clean/`, `data/
 
 ![Per-Image BPP Reduction Chart](figures/bpp_reduction_chart.png)
 
-| Image | Source BPP | FB1 BPP | FB2 BPP | Reduction | Avg \|r\| |
+| Image | Source BPP | FB1 BPP | FB2 BPP | Source → FB1 reduction | Avg \|r\| |
 |-------|-----------|---------|---------|-----------|-----------|
 | kodim01 | 5.191 | 1.400 | 1.416 | 73.0% | 0.891 |
 | kodim02 | 5.628 | 1.775 | 1.790 | 68.5% | 0.613 |
@@ -152,13 +180,15 @@ Machine-readable verification outputs are provided in `data/json/clean/`, `data/
 | kodim23 | 4.270 | 1.019 | 1.029 | 76.1% | 0.572 |
 | kodim24 | 5.001 | 1.410 | 1.430 | 71.8% | 0.958 |
 
-The suite spans the full spectrum of inter-channel correlation structure — from highly one-dimensional images (kodim20, Avg |r| = 0.978) to strongly three-dimensional images (kodim03, Avg |r| = 0.546). The historical within-preparation BPP reductions are observed across this corpus; this does not establish independence from geometry or a treatment effect.
+The suite spans the full spectrum of inter-channel correlation structure — from highly one-dimensional images (kodim20, Avg |r| = 0.978) to strongly three-dimensional images (kodim03, Avg |r| = 0.546). Within-preparation BPP reductions occur across this corpus; this does not establish independence from geometry or a treatment effect.
 
 ---
 
-## Pipeline Stability
+<a name="pipeline-stability"></a>
 
-The historical FB1 and FB2 records report identical pixel-derived statistics across all 24 pairs. A December 6 check of all 24 pairs found that they also have identical decoded pixel arrays, quantization tables and chroma sampling, despite distinct encoded bytes; every FB2 file is larger than its FB1 counterpart. This explains the matching statistics but does not establish that an additional lossy pixel transformation occurred. Prior reconciliation gives approximately 1.05% mean paired BPP overhead, rather than the earlier 1.5%. No specific cause of the byte differences is assigned. See [CORRECTIONS.md](CORRECTIONS.md).
+## Decoded Signal and Encoded Representation
+
+Across all 24 pairs, the FB1 and FB2 outputs exhibit identical decoded pixel arrays, quantization tables and chroma sampling despite distinct encoded bytes; every FB2 file is larger than its FB1 counterpart. Identical decoded pixel arrays explain the matching pixel-derived statistics, but do not establish an additional lossy pixel transformation. Mean paired BPP overhead is approximately 1.05%. The cause of the byte differences remains undetermined. See [CORRECTIONS.md](CORRECTIONS.md) for the record-based comparison and verification scope.
 
 ---
 
@@ -191,9 +221,9 @@ Each JSON file contains:
 | Directory | Contents | Role |
 |-----------|----------|------|
 | `images/originals/` | 24 unmodified Kodak PCD0992 PNGs (768×512) | Reference baseline |
-| `images/clean/` | 24 SPDR-processed source images (2560×1707 JPEG) | Evaluation inputs |
-| `images/fb1/` | 24 Facebook pipeline pass 1 outputs (2048×1366 JPEG) | Pipeline evidence |
-| `images/fb2/` | 24 Facebook pipeline pass 2 outputs (2048×1366 JPEG) | Second download |
+| `images/clean/` | 24 prepared source images (2560×1707 JPEG) | Evaluation inputs |
+| `images/fb1/` | 24 first Facebook download outputs (2048×1366 JPEG) | Pipeline evidence |
+| `images/fb2/` | 24 second Facebook download outputs (2048×1366 JPEG) | Second download |
 | `data/json/clean/` | 24 source image measurement JSONs | Canonical metrics |
 | `data/json/fb1/` | 24 FB1 output measurement JSONs | Canonical metrics |
 | `data/json/fb2/` | 24 FB2 output measurement JSONs | Canonical metrics |
@@ -208,11 +238,11 @@ Each JSON file contains:
 
 ## Citation
 
-If utilizing this verification suite or the SPDR methodology in your research, please cite:
+Cite the archived verification suite using its registered title:
 
 > Baetzel, J. (2026). *SPDR Verification Suite: Independently Verifiable Compression Response Across the Kodak PCD0992 Suite.* Zenodo. DOI: [10.5281/zenodo.20148091](https://doi.org/10.5281/zenodo.20148091)
 
-Source repository: [github.com/PearsonZero/kodak-pcd0992-spdr-verification-suite](https://github.com/PearsonZero/kodak-pcd0992-spdr-verification-suite)
+Source repository: [Photographic Signal Verification Suite](https://github.com/PearsonZero/kodak-pcd0992-spdr-verification-suite)
 
 ---
 
@@ -222,7 +252,7 @@ Source repository: [github.com/PearsonZero/kodak-pcd0992-spdr-verification-suite
 |----------|--------|
 | Zenodo | [10.5281/zenodo.20148091](https://doi.org/10.5281/zenodo.20148091) |
 | OpenAIRE | [Indexed record](https://explore.openaire.eu/search/result?pid=10.5281/zenodo.20148091) |
-| GitHub | [PearsonZero/kodak-pcd0992-spdr-verification-suite](https://github.com/PearsonZero/kodak-pcd0992-spdr-verification-suite) |
+| GitHub | [Repository](https://github.com/PearsonZero/kodak-pcd0992-spdr-verification-suite) |
 
 ---
 
